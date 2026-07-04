@@ -1,5 +1,5 @@
 [project]
-name = "digikala-intelligence"
+name = "digiscope"
 version = "1.0.0"
 description = "Distributed market intelligence engine for Digikala: price tracking, alerts, and browser automation"
 requires-python = ">=3.10"

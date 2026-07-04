@@ -1,4 +1,4 @@
-# 📊 Digikala Market Intelligence
+# 📊 DigiScope — Digikala Market Intelligence
 
 A distributed market-intelligence engine for [Digikala](https://www.digikala.com) (Iran's largest e-commerce platform): it tracks product prices over time, monitors sellers and stock, triggers price-drop alerts, and scrapes reviews — all behind a live Streamlit dashboard.
 
@@ -126,7 +126,7 @@ digikala_intelligence/
 
 ## معرفی پروژه (فارسی)
 
-**موتور هوش بازار دیجی‌کالا** — سامانه‌ای توزیع‌شده برای رصد بازار دیجی‌کالا: ردیابی قیمت محصولات در طول زمان، مقایسه فروشندگان، هشدار کاهش قیمت و استخراج دیدگاه کاربران — همراه با داشبورد زنده و تعاملی.
+**دیجی‌اسکوپ (DigiScope) — موتور هوش بازار دیجی‌کالا** — سامانه‌ای توزیع‌شده برای رصد بازار دیجی‌کالا: ردیابی قیمت محصولات در طول زمان، مقایسه فروشندگان، هشدار کاهش قیمت و استخراج دیدگاه کاربران — همراه با داشبورد زنده و تعاملی.
 
 ### امکانات
 

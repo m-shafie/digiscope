@@ -1,5 +1,6 @@
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.orm import Session, sessionmaker
+
 from config.settings import POSTGRES_DSN
 from src.utils.logger import logger
 
@@ -9,6 +10,7 @@ SessionLocal: sessionmaker[Session] = sessionmaker(bind=engine)
 
 def init_db() -> None:
     from src.database.models import Base
+
     Base.metadata.create_all(bind=engine)
     logger.info("database tables created/verified")
 

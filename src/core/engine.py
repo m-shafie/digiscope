@@ -86,6 +86,7 @@ def scrape_product(product_id_or_url: str) -> dict[str, Any] | None:
 
     data: dict[str, Any] = {
         "digikala_id": str(product.get("id") or product_id),
+        "product_url": f"https://www.digikala.com/product/dkp-{product.get('id') or product_id}/",
         "title_fa": normalize_persian_text(product.get("title_fa")),
         "title_en": product.get("title_en"),
         "category": normalize_persian_text(category.get("title_fa")),

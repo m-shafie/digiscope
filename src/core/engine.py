@@ -1,5 +1,6 @@
 import re
 import time
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -60,6 +61,57 @@ def _rial_to_toman(value: Any) -> int | None:
     return int(value) // 10
 
 
+def _extract_offers(variants: list[dict]) -> list[dict[str, Any]]:
+    """All competing seller offers for a product, cheapest first."""
+    offers = []
+    seen = set()
+    for variant in variants or []:
+        price = variant.get("price") or {}
+        seller = variant.get("seller") or {}
+        warranty = variant.get("warranty") or {}
+        selling = _rial_to_toman(price.get("selling_price"))
+        if selling is None:
+            continue
+        key = (seller.get("title"), warranty.get("title_fa"), selling)
+        if key in seen:
+            continue
+        seen.add(key)
+        rating = (seller.get("rating") or {}).get("total_rate")
+        offers.append(
+            {
+                "seller": seller.get("title"),
+                "seller_rating": float(rating) if rating is not None else None,
+                "warranty": warranty.get("title_fa"),
+                "price": _rial_to_toman(price.get("rrp_price")),
+                "discounted_price": selling,
+                "discount_percent": float(price.get("discount_percent") or 0),
+            }
+        )
+    offers.sort(key=lambda o: o["discounted_price"])
+    return offers
+
+
+def download_product_image(image_url: str | None, digikala_id: str, out_dir: str) -> str | None:
+    """Cache the product image locally so the dashboard doesn't depend on
+    Digikala's CDN being reachable from the user's browser."""
+    if not image_url:
+        return None
+    path = Path(out_dir) / f"dkp_{digikala_id}.jpg"
+    if path.exists():
+        return str(path)
+    try:
+        # Ask the CDN for a small thumbnail instead of the full-size image.
+        thumb_url = re.sub(r"resize,m_lfit,h_\d+,w_\d+", "resize,m_lfit,h_320,w_320", image_url)
+        response = httpx.get(thumb_url, headers=HEADERS, timeout=30, follow_redirects=True)
+        response.raise_for_status()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(response.content)
+        return str(path)
+    except Exception as exc:
+        logger.warning("image download failed", digikala_id=digikala_id, error=str(exc))
+        return None
+
+
 def scrape_product(product_id_or_url: str) -> dict[str, Any] | None:
     product_id = extract_product_id(product_id_or_url)
     if not product_id:
@@ -96,6 +148,7 @@ def scrape_product(product_id_or_url: str) -> dict[str, Any] | None:
         "discount_percent": float(price.get("discount_percent") or 0),
         "seller": normalize_persian_text(seller.get("title")),
         "is_available": product.get("status") == "marketable",
+        "offers": _extract_offers(product.get("variants") or []),
     }
     logger.info(
         "extracted product",

@@ -1,10 +1,20 @@
 from datetime import datetime, timezone
 
 from celery.signals import worker_ready
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 
-from src.core.engine import DKP_ID_RE, scrape_product, scrape_search
+from config.settings import IMAGE_DIR
+from src.core.engine import DKP_ID_RE, download_product_image, scrape_product, scrape_search
 from src.database.connection import get_session
-from src.database.models import PriceAlert, PriceSnapshot, Product, Review, SearchQuery
+from src.database.models import (
+    PriceAlert,
+    PriceSnapshot,
+    Product,
+    Review,
+    SearchQuery,
+    SellerOffer,
+    search_results,
+)
 from src.queue.broker import celery_app
 from src.utils.logger import logger
 
@@ -16,7 +26,7 @@ def _ensure_tables(**kwargs):
     init_db()
 
 
-def _set_query_status(query_id: int | None, status: str) -> None:
+def _set_query_status(query_id: int | None, status: str, total_results: int | None = None) -> None:
     if query_id is None:
         return
     session = get_session()
@@ -24,6 +34,8 @@ def _set_query_status(query_id: int | None, status: str) -> None:
         query = session.query(SearchQuery).filter_by(id=query_id).first()
         if query:
             query.status = status
+            if total_results is not None:
+                query.total_results = total_results
             session.commit()
     except Exception:
         session.rollback()
@@ -53,13 +65,14 @@ def _check_price_alerts(session, product_id: int, current_price: int | None) -> 
 
 
 @celery_app.task(bind=True, max_retries=3, default_retry_delay=30)
-def scrape_product_task(self, url: str, query_id: int | None = None):
+def scrape_product_task(self, url: str, query_id: int | None = None, update_status: bool = True):
     logger.info("scraping product", url=url)
     data = scrape_product(url)
     if not data:
-        if self.request.retries >= self.max_retries:
+        if update_status and self.request.retries >= self.max_retries:
             _set_query_status(query_id, "failed")
         raise self.retry(exc=Exception("scrape returned no data"))
+    download_product_image(data.get("image_url"), data["digikala_id"], IMAGE_DIR)
     session = get_session()
     try:
         product = session.query(Product).filter_by(digikala_id=data["digikala_id"]).first()
@@ -80,6 +93,15 @@ def scrape_product_task(self, url: str, query_id: int | None = None):
             is_available=data.get("is_available", True),
         )
         session.add(snapshot)
+        session.query(SellerOffer).filter_by(product_id=product.id).delete()
+        for offer in data.get("offers") or []:
+            session.add(SellerOffer(product_id=product.id, **offer))
+        if query_id is not None:
+            session.execute(
+                pg_insert(search_results)
+                .values(query_id=query_id, product_id=product.id)
+                .on_conflict_do_nothing()
+            )
         _check_price_alerts(session, product.id, data.get("discounted_price"))
         session.commit()
         logger.info("product scraped", digikala_id=data["digikala_id"], product_id=product.id)
@@ -88,7 +110,8 @@ def scrape_product_task(self, url: str, query_id: int | None = None):
         raise
     finally:
         session.close()
-    _set_query_status(query_id, "completed")
+    if update_status:
+        _set_query_status(query_id, "completed")
 
 
 @celery_app.task(bind=True, max_retries=3, default_retry_delay=30)
@@ -98,6 +121,7 @@ def search_keyword_task(self, keyword: str, query_id: int, max_pages: int = 1):
     # A pasted product URL (or bare dkp id) should scrape that product directly,
     # not be sent through site search as literal text.
     if DKP_ID_RE.search(keyword) or keyword.strip().isdigit():
+        _set_query_status(query_id, "scraping", total_results=1)
         scrape_product_task.delay(keyword, query_id)
         return
 
@@ -106,9 +130,11 @@ def search_keyword_task(self, keyword: str, query_id: int, max_pages: int = 1):
         if self.request.retries >= self.max_retries:
             _set_query_status(query_id, "failed")
         raise self.retry(exc=Exception("search returned no results"))
-    _set_query_status(query_id, "completed")
+    # "scraping" until all product tasks have linked their results;
+    # the dashboard flips it to "completed" when the counts match.
+    _set_query_status(query_id, "scraping", total_results=len(results))
     for product_data in results:
-        scrape_product_task.delay(product_data["url"])
+        scrape_product_task.delay(product_data["url"], query_id, False)
 
 
 @celery_app.task

@@ -19,5 +19,6 @@ PLAYWRIGHT_TIMEOUT_MS: int = int(os.getenv("PLAYWRIGHT_TIMEOUT_MS", "60000"))
 SEARCH_MAX_PAGES: int = min(int(os.getenv("SEARCH_MAX_PAGES", "5")), 5)
 RESCRAPE_INTERVAL_HOURS: float = float(os.getenv("RESCRAPE_INTERVAL_HOURS", "6"))
 SCREENSHOT_DIR: str = os.getenv("SCREENSHOT_DIR", "data/screenshots")
+IMAGE_DIR: str = os.getenv("IMAGE_DIR", "data/images")
 
 LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")

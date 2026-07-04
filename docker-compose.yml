@@ -39,6 +39,18 @@ services:
       POSTGRES_DSN: postgresql://digikala:digikala@postgres:5432/digikala_intel
       REDIS_URL: redis://redis:6379/0
 
+  beat:
+    build: .
+    command: celery -A src.queue.tasks beat --loglevel=info
+    volumes:
+      - .:/app
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      POSTGRES_DSN: postgresql://digikala:digikala@postgres:5432/digikala_intel
+      REDIS_URL: redis://redis:6379/0
+
   dashboard:
     build: .
     command: streamlit run dashboard/app.py --server.port=8501 --server.address=0.0.0.0

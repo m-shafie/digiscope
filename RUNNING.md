@@ -1,50 +1,19 @@
-# Start / Stop Instructions
+# Start / Stop
 
-## Stop Everything
+Full setup and usage instructions are in [README.md](README.md).
 
-1. Close the PowerShell windows running Streamlit and Celery.
-2. Stop databases:
-```
-docker compose down
-```
+## Quick reference
 
-## Start From Scratch
+```powershell
+# everything in Docker
+docker compose up -d          # start
+docker compose down           # stop
 
-Open PowerShell in the `digikala_intelligence` folder:
-
-```
-cd C:\Users\Mahdi\Desktop\project 3\digikala_intelligence
-```
-
-### Step 1 — Start databases
-```
+# local dev (Windows)
 docker compose up -d postgres redis
-```
-
-### Step 2 — Create database tables
-```
-python -c "from src.database.connection import init_db; init_db()"
-```
-
-### Step 3 — Launch dashboard
-```
-streamlit run dashboard/app.py
-```
-
-### Step 4 — (Optional) Start background worker
-Open a second PowerShell window and run:
-```
-cd C:\Users\Mahdi\Desktop\project 3\digikala_intelligence
 celery -A src.queue.tasks worker --loglevel=info --pool=solo
-```
-
-### Step 5 — Open in browser
-```
-http://localhost:8501
-```
-
-## Quick Restart (if already set up)
-```
-docker compose up -d postgres redis
+celery -A src.queue.tasks beat --loglevel=info
 streamlit run dashboard/app.py
 ```
+
+Dashboard: http://localhost:8501

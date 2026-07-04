@@ -1,0 +1,14 @@
+[project]
+name = "digikala-intelligence"
+version = "1.0.0"
+description = "Distributed market intelligence engine for Digikala: price tracking, alerts, and browser automation"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+exclude = ["data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E402"]  # dashboard files adjust sys.path before imports

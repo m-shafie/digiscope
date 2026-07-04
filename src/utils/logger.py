@@ -1,7 +1,8 @@
-import structlog
-from config.settings import LOG_LEVEL
-
 import logging
+
+import structlog
+
+from config.settings import LOG_LEVEL
 
 structlog.configure(
     processors=[

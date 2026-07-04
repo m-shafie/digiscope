@@ -163,11 +163,3 @@ docker compose up -d
 سپس آدرس <code>http://localhost:8501</code> را در مرورگر باز کنید، یک کلیدواژه (مثلاً «گوشی شیائومی») جستجو کنید و نتایج در کمتر از یک دقیقه نمایش داده می‌شوند.
 
 </div>
-
-## Disclaimer
-
-Educational / portfolio project. It uses Digikala's publicly accessible endpoints with polite request delays and no authentication bypass. Respect the site's terms of service if you deploy it.
-
-## License
-
-[MIT](LICENSE)

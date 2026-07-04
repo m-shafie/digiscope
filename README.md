@@ -14,11 +14,14 @@ A distributed market-intelligence engine for [Digikala](https://www.digikala.com
 
 ## Features
 
-- 🔍 **Keyword & URL scraping** — submit a search keyword (Persian supported) or paste a product URL; results stream in asynchronously via Celery workers
-- 📄 **Multi-page search** — scrape up to 5 result pages per query with automatic deduplication
+- 🔍 **Keyword & URL scraping** — submit a search keyword (Persian supported) or paste a product URL; results stream in asynchronously via Celery workers with **live progress bars** (no manual refresh)
+- 📄 **Multi-page search** — scrape up to 5 result pages per query; every search keeps **its own result set**, browsable separately
+- 🗂️ **Collections** — organize products into custom folders; add/remove via row selection, delete products (with full history) in one click
 - 📈 **Historical price tracking** — every scrape stores a price snapshot; Celery Beat re-scrapes all tracked products on a schedule (default: every 6 h) so charts fill up on their own
-- 🔔 **Price-drop alerts** — set a target price per product; the system flags it the moment a scrape lands at or below the target
+- 🏪 **Multi-seller offers** — all distributors selling a product, with price, discount, warranty, and seller rating, cheapest first
+- 🔔 **Price-drop alerts** — set a target price per product; a dismissable banner flags it the moment a scrape lands at or below the target
 - 🛒 **Rich product data** — Persian + English titles, category, product image, current/original price (Toman), discount %, buy-box seller, stock status
+- 🖼️ **Local image cache** — product images are downloaded server-side and served from disk, so they display even when the CDN is unreachable from the browser (VPN-friendly)
 - 💬 **Review scraping** (Playwright) — extracts customer reviews from the rendered product page, with an API fallback so the feature always works
 - 📸 **Live page screenshots** (Playwright) — capture the product page on demand, straight from the dashboard
 - ⬇️ **CSV export** — download product tables and price histories (UTF-8 BOM, Excel-safe Persian text)

@@ -10,6 +10,8 @@ A distributed market-intelligence engine for [Digikala](https://www.digikala.com
 ![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?logo=streamlit&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
+**[🇮🇷 توضیحات فارسی در پایین صفحه ↓](#معرفی-پروژه-فارسی)**
+
 ![Products dashboard](docs/screenshots/dashboard_products.png)
 
 ## Features
@@ -27,9 +29,9 @@ A distributed market-intelligence engine for [Digikala](https://www.digikala.com
 - ⬇️ **CSV export** — download product tables and price histories (UTF-8 BOM, Excel-safe Persian text)
 - 🧹 **Persian text normalization** — Arabic → Persian character mapping, Farsi digit conversion
 
-| Price history & alerts | Alert management |
+| Price history & seller offers | Collections |
 |---|---|
-| ![Price history](docs/screenshots/dashboard_history.png) | ![Alerts](docs/screenshots/dashboard_alerts.png) |
+| ![Price history](docs/screenshots/dashboard_history.png) | ![Collections](docs/screenshots/dashboard_collections.png) |
 
 ## Architecture
 
@@ -119,6 +121,48 @@ digikala_intelligence/
 ├── docker-compose.yml        # postgres, redis, worker, beat, dashboard
 └── Dockerfile
 ```
+
+<div dir="rtl">
+
+## معرفی پروژه (فارسی)
+
+**موتور هوش بازار دیجی‌کالا** — سامانه‌ای توزیع‌شده برای رصد بازار دیجی‌کالا: ردیابی قیمت محصولات در طول زمان، مقایسه فروشندگان، هشدار کاهش قیمت و استخراج دیدگاه کاربران — همراه با داشبورد زنده و تعاملی.
+
+### امکانات
+
+- جستجو با کلیدواژه فارسی یا لینک مستقیم محصول، با نوار پیشرفت زنده (بدون نیاز به رفرش دستی)
+- هر جستجو نتایج مخصوص به خود را نگه می‌دارد؛ به‌علاوه امکان ساخت «کالکشن» برای دسته‌بندی دلخواه محصولات
+- ثبت تاریخچه قیمت هر محصول و اسکرپ خودکار زمان‌بندی‌شده (پیش‌فرض هر ۶ ساعت) با Celery Beat
+- نمایش همه فروشندگان یک کالا با قیمت، تخفیف، گارانتی و امتیاز فروشنده — ارزان‌ترین در صدر
+- هشدار کاهش قیمت: قیمت هدف را تعیین کنید و به‌محض رسیدن قیمت به آن، در داشبورد اعلان بگیرید
+- استخراج دیدگاه کاربران و اسکرین‌شات زنده از صفحه محصول با اتوماسیون مرورگر (Playwright)
+- ذخیره محلی تصاویر محصولات، به‌طوری‌که تصاویر حتی هنگام روشن بودن VPN هم نمایش داده می‌شوند
+- خروجی CSV سازگار با اکسل (نمایش صحیح متن فارسی)
+- نرمال‌سازی متن فارسی (تبدیل حروف عربی به فارسی و ارقام فارسی به انگلیسی)
+
+### معماری
+
+دو استراتژی اسکرپ به‌صورت هم‌زمان استفاده شده است: **API JSON دیجی‌کالا** برای داده‌های قیمت و جستجو (سریع و پایدار، با retry و backoff) و **اتوماسیون مرورگر Playwright** برای مواردی که API پاسخ‌گو نیست (اسکرین‌شات صفحه و دیدگاه‌های کاربران). وظایف اسکرپ به‌صورت غیرهمزمان و توزیع‌شده با Celery و Redis اجرا می‌شوند و داده‌ها در PostgreSQL ذخیره و در داشبورد Streamlit نمایش داده می‌شوند.
+
+### فناوری‌ها
+
+Python · Playwright · Celery · Redis · PostgreSQL · SQLAlchemy · Streamlit · Docker
+
+### اجرا
+
+تنها با یک دستور:
+
+</div>
+
+```bash
+docker compose up -d
+```
+
+<div dir="rtl">
+
+سپس آدرس <code>http://localhost:8501</code> را در مرورگر باز کنید، یک کلیدواژه (مثلاً «گوشی شیائومی») جستجو کنید و نتایج در کمتر از یک دقیقه نمایش داده می‌شوند.
+
+</div>
 
 ## Disclaimer
 
